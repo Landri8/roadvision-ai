@@ -16,6 +16,7 @@ FONT = cv2.FONT_HERSHEY_SIMPLEX
 def class_color(class_name: str) -> tuple[int, int, int]:
     """Generate a stable bright BGR color for a class label."""
 
+    # Hashing keeps the same class visually consistent across frames and reruns.
     digest = hashlib.md5(class_name.encode("utf-8")).digest()
     color = tuple(80 + value % 176 for value in digest[:3])
     return int(color[0]), int(color[1]), int(color[2])
@@ -45,6 +46,7 @@ def draw_detections(frame_bgr: np.ndarray, detections: list[Detection]) -> np.nd
         label_y2 = label_y1 + label_height + baseline + 10
         label_x2 = min(width - 1, x1 + label_width + 16)
 
+        # Blend the label plate into the frame so text stays readable on traffic footage.
         overlay = output.copy()
         cv2.rectangle(overlay, (x1, label_y1), (label_x2, label_y2), color, -1)
         output = cv2.addWeighted(overlay, 0.82, output, 0.18, 0)

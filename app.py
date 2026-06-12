@@ -6,6 +6,9 @@ import os
 import tempfile
 import time
 
+# Streamlit Cloud uses a read-only source checkout for some library caches.
+# Point generated model/config files to /tmp so Ultralytics and matplotlib can
+# initialize without trying to write inside the repository.
 os.environ.setdefault("YOLO_CONFIG_DIR", os.path.join(tempfile.gettempdir(), "Ultralytics"))
 os.environ.setdefault("MPLCONFIGDIR", os.path.join(tempfile.gettempdir(), "matplotlib"))
 os.environ.setdefault("XDG_CACHE_HOME", os.path.join(tempfile.gettempdir(), "roadvision-cache"))
@@ -47,11 +50,15 @@ def load_detector(config: AppConfig) -> RoadObjectDetector:
 
 
 @st.cache_data(ttl=10, show_spinner=False)
-def discover_cameras():
+def discover_cameras() -> list:
+    """Cache camera probing briefly to avoid reopening devices on every rerun."""
+
     return CameraManager.discover_cameras()
 
 
 def get_camera_manager(camera_index: int, config: AppConfig) -> CameraManager:
+    """Create or reuse the OpenCV camera manager stored in Streamlit session state."""
+
     manager = st.session_state.get("camera_manager")
     if manager is None:
         manager = CameraManager(
@@ -117,6 +124,8 @@ def blank_frame(config: AppConfig, status: str) -> np.ndarray:
 
 
 def stop_camera() -> None:
+    """Release the active camera without clearing the rest of the UI state."""
+
     manager = st.session_state.get("camera_manager")
     if manager is not None:
         manager.release()
@@ -171,10 +180,13 @@ def run_detection_loop(
 
         elapsed = time.perf_counter() - loop_start
         if elapsed < frame_interval:
+            # Keep the app responsive while avoiding unnecessary CPU churn.
             time.sleep(frame_interval - elapsed)
 
 
 def main() -> None:
+    """Render controls, load the detector, and run the Streamlit application."""
+
     config = AppConfig()
     initialize_control_state()
     inject_control_styles()

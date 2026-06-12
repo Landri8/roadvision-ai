@@ -46,6 +46,8 @@ class CameraManager:
 
         cameras: list[CameraInfo] = []
         for index in range(max_index):
+            # OpenCV does not provide a universal camera listing API, so each
+            # likely device index is opened just long enough to verify a frame.
             capture = cv2.VideoCapture(index)
             if capture is not None and capture.isOpened():
                 ok, _ = capture.read()
@@ -66,6 +68,7 @@ class CameraManager:
                 "Camera could not be opened. Check permissions, connection, and selection."
             )
 
+        # Request a consistent capture size; actual output can still vary by device.
         self.capture.set(cv2.CAP_PROP_FRAME_WIDTH, self.width)
         self.capture.set(cv2.CAP_PROP_FRAME_HEIGHT, self.height)
 

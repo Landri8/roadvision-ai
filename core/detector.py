@@ -9,6 +9,7 @@ from typing import Any
 
 import numpy as np
 
+# Keep generated cache/config files outside the repo for cloud deployment.
 os.environ.setdefault("YOLO_CONFIG_DIR", os.path.join(tempfile.gettempdir(), "Ultralytics"))
 os.environ.setdefault("MPLCONFIGDIR", os.path.join(tempfile.gettempdir(), "matplotlib"))
 os.environ.setdefault("XDG_CACHE_HOME", os.path.join(tempfile.gettempdir(), "roadvision-cache"))
@@ -55,6 +56,8 @@ class RoadObjectDetector:
 
     @staticmethod
     def _normalize_names(names: Any) -> dict[int, str]:
+        """Return YOLO class names as a predictable integer-keyed dictionary."""
+
         if isinstance(names, dict):
             return {int(key): str(value) for key, value in names.items()}
         return {index: str(name) for index, name in enumerate(names)}
@@ -92,6 +95,8 @@ class RoadObjectDetector:
             xyxy_values = box.xyxy[0].detach().cpu().numpy().astype(int)
             class_id = int(box.cls[0].item())
             class_name = self.names.get(class_id, f"class_{class_id}")
+
+            # COCO includes many indoor objects; keep the UI focused on road scenes.
             if class_name.lower() not in ROAD_RELEVANT_CLASSES:
                 continue
 

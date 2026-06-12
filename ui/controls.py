@@ -173,6 +173,8 @@ def inject_control_styles() -> None:
 
 
 def initialize_control_state() -> None:
+    """Seed Streamlit session state with stable UI and camera defaults."""
+
     defaults = {
         "camera_running": False,
         "controls_visible": True,
@@ -248,6 +250,8 @@ def render_controls(cameras: list[CameraInfo]) -> dict[str, object]:
 
 
 def render_brand_badge() -> None:
+    """Render the fixed brand label shown over the video feed."""
+
     st.markdown(
         """
         <div class="roadvision-title">

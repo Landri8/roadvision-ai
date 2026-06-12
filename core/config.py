@@ -8,6 +8,8 @@ from dataclasses import dataclass
 MODEL_NAME = "yolov8n.pt"
 CONFIDENCE_THRESHOLD = 0.40
 IOU_THRESHOLD = 0.50
+
+# Capture and inference defaults favor smooth real-time webcam performance.
 FRAME_WIDTH = 1280
 FRAME_HEIGHT = 720
 TARGET_FPS = 30
